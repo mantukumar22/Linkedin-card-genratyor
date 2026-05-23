@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Dev Card Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --container-bg: #161b22;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --error-color: #f85149;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            padding: 2.5rem;
+            background: var(--container-bg);
+            border-radius: 24px;
+            border: 1px solid #30363d;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transition: var(--transition);
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.6rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 0;
+        }
+
+        p.subheading {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        input {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 1.1rem;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            outline: none;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        button.generate-btn {
+            background: var(--accent-color);
+            color: #0d1117;
+            border: none;
+            border-radius: 12px;
+            padding: 1.1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button.generate-btn:hover {
+            transform: translateY(-2px);
+            background: var(--accent-hover);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        button.generate-btn:active {
+            transform: translateY(0);
+        }
+
+        button.generate-btn:disabled {
+            background: #21262d;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Skeleton Loading */
+        #loading-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        .skeleton {
+            background: #21262d;
+            background: linear-gradient(110deg, #21262d 8%, #30363d 18%, #21262d 33%);
+            background-size: 200% 100%;
+            animation: 1.5s shine linear infinite;
+            border-radius: 20px;
+        }
+
+        @keyframes shine {
+            to { background-position-x: -200%; }
+        }
+
+        .skeleton-card { width: 420px; height: 350px; }
+        .skeleton-text { width: 280px; height: 24px; border-radius: 6px; }
+
+        /* Result Area */
+        #result-area {
+            display: none;
+            margin-top: 2rem;
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .card-frame {
+            border: none;
+            width: 440px;
+            height: 380px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        button.share-btn {
+            background: transparent;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        button.share-btn:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            padding: 1.1rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            display: none;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>LinkedIn Dev Card Generator</h1>
+        <p class="subheading">Enter any public LinkedIn profile URL to generate your high-fidelity developer card.</p>
+
+        <div class="input-group">
+            <input type="text" id="profileUrl" placeholder="https://linkedin.com/in/username">
+            <button class="generate-btn" id="generateBtn" onclick="generateCard()">Generate Card</button>
+        </div>
+
+        <div id="loading-area">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-text"></div>
+            <p style="color: var(--text-secondary);">Analyzing profile and rendering card layout with Gemini AI...</p>
+        </div>
+
+        <div id="result-area">
+            <div id="card-render" class="card-container"></div>
+            <div class="actions">
+                <button class="share-btn" id="shareBtn" onclick="shareCard()">Copy Share Link</button>
+            </div>
+        </div>
+
+        <div id="error-area" class="error-message"></div>
+    </div>
+
+    <script>
+        let currentCardUrl = '';
+
+        async function generateCard() {
+            const profileUrl = document.getElementById('profileUrl').value.trim();
+            const btn = document.getElementById('generateBtn');
+            const loadingArea = document.getElementById('loading-area');
+            const resultArea = document.getElementById('result-area');
+            const errorArea = document.getElementById('error-area');
+            const cardRender = document.getElementById('card-render');
+
+            if (!profileUrl) {
+                showError("Please enter a valid LinkedIn URL.");
+                return;
+            }
+
+            // Reset UI states
+            errorArea.style.display = 'none';
+            resultArea.style.display = 'none';
+            loadingArea.style.display = 'flex';
+            btn.disabled = true;
+            btn.innerText = 'Analyzing...';
+
+            try {
+                // Determine absolute backend base URL cleanly
+                let baseUrl = '${BACKEND_URL}';
+                if (baseUrl.startsWith('$') || baseUrl === '') {
+                    baseUrl = window.location.origin;
+                    // Fallback to local 8080 if running standalone frontend on python port 3000
+                    if (baseUrl.includes(':3000')) {
+                        baseUrl = 'http://localhost:8080';
+                    }
+                }
+
+                const response = await fetch(`${baseUrl}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ profile_url: profileUrl })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || data.status === 'error') {
+                    throw new Error(data.message || data.detail || "Failed to generate card.");
+                }
+
+                if (data.status === 'success') {
+                    // Sandbox inside an iframe to prevent CSS bleeding and preserve Outfit/Fira fonts completely
+                    const iframe = document.createElement('iframe');
+                    iframe.className = 'card-frame';
+                    
+                    cardRender.innerHTML = '';
+                    cardRender.appendChild(iframe);
+                    
+                    const doc = iframe.contentWindow.document;
+                    doc.open();
+                    doc.write(data.html);
+                    doc.close();
+
+                    // Generate absolute URL for sharing
+                    let cleanOrigin = window.location.origin;
+                    if (cleanOrigin.includes(':3000')) {
+                        cleanOrigin = 'http://localhost:8080';
+                    }
+                    currentCardUrl = cleanOrigin + data.card_url;
+                    resultArea.style.display = 'block';
+                } else {
+                    throw new Error(data.message || "Unknown state response.");
+                }
+
+            } catch (err) {
+                showError("Profile generation failed: " + err.message);
+            } finally {
+                loadingArea.style.display = 'none';
+                btn.disabled = false;
+                btn.innerText = 'Generate Card';
+            }
+        }
+
+        function showError(msg) {
+            const errorArea = document.getElementById('error-area');
+            errorArea.innerText = msg;
+            errorArea.style.display = 'block';
+        }
+
+        async function shareCard() {
+            try {
+                await navigator.clipboard.writeText(currentCardUrl);
+                const shareBtn = document.getElementById('shareBtn');
+                const originalText = shareBtn.innerText;
+                shareBtn.innerText = 'Copied!';
+                setTimeout(() => { shareBtn.innerText = originalText; }, 2000);
+            } catch (err) {
+                alert("Failed to copy link: " + currentCardUrl);
+            }
+        }
+    </script>
+</body>
+</html>

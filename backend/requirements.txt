@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+requests
+python-dotenv
+google-adk
+google-genai
+fastmcp
+jinja2
+beautifulsoup4
+httpx
